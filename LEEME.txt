@@ -1,0 +1,51 @@
+RADAR / 11 - HITO 2 (VERSIÓN PREPARADA PARA WEB)
+=================================================
+
+ARCHIVOS
+- api.py: backend FastAPI y entrenamiento de los modelos.
+- index_hito2_actualizado.html: interfaz web.
+- requirements.txt: dependencias.
+- render.yaml: configuración para desplegar en Render.
+
+EJECUCIÓN LOCAL (Windows / PowerShell)
+1. Abre la terminal dentro de esta carpeta.
+2. Crea el entorno:
+   py -3.14 -m venv .venv
+3. Instala dependencias:
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+4. Inicia el servidor:
+   .\.venv\Scripts\python.exe -m uvicorn api:app --reload
+5. Abre:
+   http://127.0.0.1:8000/
+
+IMPORTANTE: NO abras el HTML haciendo doble clic ni uses file://.
+La página debe abrirse desde FastAPI para que /api/... apunte al servidor correcto.
+
+COMPROBAR LA API
+- http://127.0.0.1:8000/health
+- http://127.0.0.1:8000/api/estado
+- http://127.0.0.1:8000/api/metricas
+
+PUBLICAR EN INTERNET CON RENDER
+1. Sube el contenido de esta carpeta a un repositorio GitHub (sin .venv).
+2. En Render, crea un servicio tipo Web Service y conecta el repositorio.
+3. El archivo render.yaml fija Python 3.14.10. Render puede detectar render.yaml. Si configuras manualmente:
+   Build Command: pip install -r requirements.txt
+   Start Command: uvicorn api:app --host 0.0.0.0 --port $PORT
+4. Espera a que termine la instalación y el entrenamiento.
+5. Abre la URL HTTPS que Render asigna al servicio. Esa URL sirve tanto la web
+   como la API, por lo que no necesitas cambiar las rutas /api/....
+
+SI EL FRONTEND SE PUBLICA EN OTRO DOMINIO
+En index_hito2_actualizado.html, antes de la etiqueta <script> principal,
+agrega:
+<script>window.RADAR_API_URL = "https://TU-BACKEND.onrender.com";</script>
+En el backend configura CORS_ORIGINS con el dominio del frontend, separado
+por comas si hay más de uno. No uses "*" en una aplicación con datos reales.
+
+NOTAS
+- El entrenamiento se ejecuta al iniciar el servicio y puede tardar.
+- En hosting gratuito el servicio puede tardar en despertar después de inactividad.
+- Se usa n_jobs=1 para reducir consumo de memoria en hosting de recursos limitados.
+- Los datos son sintéticos y reproducibles; no representan transacciones reales.
+- No subir la carpeta .venv a GitHub.
